@@ -2,7 +2,7 @@
 
 # Usage:
 # bash scripts/stopserver.sh [param]...
-# * param: service name (discovery|gateway|account)
+# * param: service name (gateway|account)
 
 for var in "$@"
 do

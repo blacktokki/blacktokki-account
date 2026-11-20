@@ -67,12 +67,4 @@ spring:
           google:
             client-id: 252515856483-7ko6lgc5sk3ccq46h8adovbejqsgbi65.apps.googleusercontent.com
 
-eureka:
-  instance:
-    # prefer-ip-address: false
-    hostname: localhost
-  client:
-    register-with-eureka: true
-    fetch-registry: true
-
 # logging.level.org.springframework: TRACE

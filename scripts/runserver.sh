@@ -2,7 +2,7 @@
 
 # Usage:
 # bash scripts/runserver.sh [param]...
-# * param: service name (discovery|gateway|account)
+# * param: service name (gateway|account)
 
 for var in "$@"
 do
@@ -13,9 +13,7 @@ do
   else
     # ./gradlew build -p $var-service
     echo "=====$var isn't running====="
-    if [ "$var" == "discovery" ]; then
-        options="-Xmx32m"
-    elif [ "$var" == "account" ]; then
+    if [ "$var" == "account" ]; then
         options="-Xmx128m -Djava.security.egd=file:/dev/./urandom"
     elif [ "$var" == "gateway" ]; then
         options="-Xmx32m -Dreactor.netty.http.server.accessLogEnabled=true"

@@ -19,21 +19,26 @@ bash scripts/setup.sh <database_user> <database_password>
 Gradle 래퍼를 사용하여 각 마이크로서비스를 실행합니다.
 
 ```bash
-# 1. Discovery Service 실행 (Eureka)
-./gradlew :discovery-service:bootRun
+# 1. Account Service 실행
+./gradlew -p account-service bootRun
 
-# 2. Gateway Service 실행
-./gradlew :gateway-service:bootRun
-
-# 3. Account Service 실행
-./gradlew :account-service:bootRun
+# 2. 별도 터미널에서 Gateway Service 실행
+./gradlew -p gateway-service bootRun
 ```
 
 또는 스크립트를 사용하여 백그라운드로 일괄 실행할 수 있습니다.
 
 ```bash
-bash scripts/runserver.sh discovery gateway account
+bash scripts/runserver.sh gateway account
 ```
+
+게이트웨이는 `localhost`에서 실행되는 각 서비스의 HTTP 주소로 직접 요청을 전달합니다.
+
+| 서비스 | 주소 | 경로 |
+| --- | --- | --- |
+| Account | `http://localhost:8080` | `/account/**`, `/login` |
+| Notebook | `http://localhost:8081` | `/notebook/**` |
+| Messenger | `http://localhost:8082` | `/messenger/**` |
 
 ## Contributing
 
