@@ -21,7 +21,6 @@ create database db1_account;
 "
 
 sudo apt-get --assume-yes install openjdk-11-jdk
-sudo iptables -t nat -A PREROUTING -p tcp --dport 80 -j REDIRECT --to-port 9000
 
 echo "spring.datasource.url=jdbc:mysql://127.0.0.1:3306/?rewriteBatchedStatements=true&characterEncoding=UTF-8" > $DATASOURCE_FILE  # &profileSQL=true&logger=Slf4JLogger&maxQuerySizeToLog=999999
 echo "spring.datasource.username=$1" >> $DATASOURCE_FILE

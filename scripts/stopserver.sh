@@ -2,10 +2,14 @@
 
 # Usage:
 # bash scripts/stopserver.sh [param]...
-# * param: service name (gateway|account)
+# * param: service name (gateway-http|account|gateway)
 
 for var in "$@"
 do
+  if [ "$var" = "gateway-http" ]; then
+    var=gateway
+  fi
+
   PID=`ps -ef | grep java | grep war | grep $var | awk '{print $2}'`
   if [ -n "$PID" ]
   then

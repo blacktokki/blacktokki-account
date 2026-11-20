@@ -2,11 +2,11 @@
 
 # Usage:
 # bash scripts/runserver.sh [param]...
-# * param: service name (gateway|account)
+# * param: service name (account|gateway|gateway-http)
 
 for var in "$@"
 do
-  PID=`ps -ef | grep java | grep war | grep $var | awk '{print $2}'`
+  PID=`ps -ef | grep java | grep war | grep ${var%-http} | awk '{print $2}'`
   if [ -n "$PID" ]
   then
     echo "=====$var is running at" $PID
@@ -15,8 +15,11 @@ do
     echo "=====$var isn't running====="
     if [ "$var" == "account" ]; then
         options="-Xmx128m -Djava.security.egd=file:/dev/./urandom"
-    elif [ "$var" == "gateway" ]; then
+    elif [ "$var" == "gateway-http" ]; then
+        var=gateway
         options="-Xmx32m -Dreactor.netty.http.server.accessLogEnabled=true"
+    elif [ "$var" == "gateway" ]; then
+        options="-Xmx32m -Dreactor.netty.http.server.accessLogEnabled=true -Dspring.profiles.active=secure"
     else
 	      options=""
     fi
