@@ -9,6 +9,8 @@ import org.springframework.data.jpa.repository.JpaRepository;
 public interface JpaCommandService<T, E, ID> extends CommandService<T, ID> {
     public JpaRepository<E, ID> getRepository();
 
+    public ModelMapper getModelMapper();
+
     public ModelMapper getNotNullModelMapper();
 
     public T toDto(E e);
@@ -26,7 +28,10 @@ public interface JpaCommandService<T, E, ID> extends CommandService<T, ID> {
     @Override
     @Transactional
     default T update(ID id, T updated){
-        E entity = toEntity(updated);
+        E entity = getRepository().findById(id).map(existing -> {
+            getModelMapper().map(updated, existing);
+            return existing;
+        }).orElseGet(() -> toEntity(updated));
         setEntityId(entity, id);
         E saved = getRepository().save(entity);
         return toDto(saved);

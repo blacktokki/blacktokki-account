@@ -1,6 +1,7 @@
 package com.example.account.domain.account.service;
 
 import java.math.BigInteger;
+import java.time.Instant;
 import java.util.List;
 
 import javax.persistence.criteria.CriteriaBuilder;
@@ -14,12 +15,14 @@ import com.example.account.core.service.restful.RestfulService;
 import com.example.account.domain.account.dto.UserDto;
 import com.example.account.domain.account.dto.UserQueryParam;
 import com.example.account.domain.account.entity.User;
+import com.example.account.domain.account.repository.UserRepository;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import lombok.RequiredArgsConstructor;
@@ -27,8 +30,9 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 @Service
 public class UserService extends RestfulService<UserDto, User, Long> implements CustomUserDetailsService{
+    private final UserRepository userRepository;
     private PasswordEncoder passwordEncoder;
-    
+
     @Autowired
     public void setPasswordEncoder(@Lazy PasswordEncoder passwordEncoder){
         this.passwordEncoder = passwordEncoder;
@@ -40,6 +44,35 @@ public class UserService extends RestfulService<UserDto, User, Long> implements 
         userSpecification.setUsername(username);
         User user = getExecutor().findOne(toSpecification(userSpecification)).orElse(null);
         return user != null ? getModelMapper().map(user, AuthenticateDto.class) : null;
+    }
+
+    @Override
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    public AuthenticateDto attemptUserByUsername(String username) {
+        User user = userRepository.findByUsername(username);
+        if (user == null) {
+            return null;
+        }
+        Instant now = Instant.now();
+        boolean expired = user.getLastLoginAttemptAt() == null
+            || !user.getLastLoginAttemptAt().isAfter(now.minusSeconds(900));
+        if (!expired && user.getLoginAttempts() >= 5) {
+            return null;
+        }
+        user.setLoginAttempts(expired ? 1 : user.getLoginAttempts() + 1);
+        user.setLastLoginAttemptAt(now);
+        userRepository.save(user);
+        return getModelMapper().map(user, AuthenticateDto.class);
+    }
+
+    @Override
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    public void resetLoginAttempts(String username) {
+        User user = userRepository.findByUsername(username);
+        if (user != null) {
+            user.setLoginAttempts(0);
+            userRepository.save(user);
+        }
     }
     
     @Override

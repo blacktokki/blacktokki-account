@@ -11,6 +11,7 @@ import static org.springframework.security.config.Customizer.withDefaults;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationProvider;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
@@ -36,6 +37,9 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
     private AuthSuccessHandler authSuccessHandler;
     
     @Autowired
+    AuthFailureHandler authFailureHandler;
+
+    @Autowired
     CustomAccessDeniedHandler customAccessDeniedHandler;
 
     static final String[] resourceArray = {"/webjars/**",  "/wro4j/**", "/css/**", "/image/**", "/js/**"}; 
@@ -47,7 +51,7 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
         http.authorizeRequests()
             .antMatchers(resourceArray).permitAll()
             .antMatchers("/**/csrf/").permitAll()
-            .antMatchers("/**/token/refresh/", "/**/google/").permitAll()
+            .antMatchers("/api/v1/user/token/refresh", "/api/v1/user/google").permitAll()
             .anyRequest().authenticated()
         .and()
             // 로그인 페이지 및 성공 url, handler 그리고 로그인 시 사용되는 id, password 파라미터 정의
@@ -56,7 +60,7 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
             //.loginPage("/login")
             // .defaultSuccessUrl("/")
             .successHandler(authSuccessHandler)
-            // .failureHandler(authFailureHandler)
+            .failureHandler(authFailureHandler)
         .and()
             // 로그아웃 관련 설정
             .logout().logoutRequestMatcher(new AntPathRequestMatcher("/logout"))
@@ -66,9 +70,9 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
             // csrf 사용유무 설정
             // csrf 설정을 사용하면 모든 request에 csrf 값을 함께 전달해야한다.
             .csrf().disable()
-            // 로그인 프로세스가 진행될 provider
-            .authenticationProvider(authenticationProvider())
             .exceptionHandling().accessDeniedHandler(customAccessDeniedHandler)
+            .authenticationEntryPoint((request, response, exception) ->
+                response.setStatus(HttpStatus.UNAUTHORIZED.value()))
         .and()
             .cors(withDefaults());
     }

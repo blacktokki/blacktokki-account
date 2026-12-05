@@ -7,4 +7,8 @@ public interface CustomUserDetailsService extends UserDetailsService{
     UserDetails createGuestUser(String username);
 
     UserDetails createOauthUser(String username, String name);
+
+    UserDetails attemptUserByUsername(String username);
+
+    void resetLoginAttempts(String username);
 }

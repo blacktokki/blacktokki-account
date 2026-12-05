@@ -48,6 +48,7 @@ public abstract class GenericService<T, E, ID> {
         this.entityClass = getGenericClass(1);
         ReflectionUtils.doWithFields(this.entityClass, field -> {
             if (field.getAnnotation(Id.class) != null) {
+                ReflectionUtils.makeAccessible(field);
                 this.entityIdSetter = (entity, id) -> {
                     try {
                         field.set(entity, id);
